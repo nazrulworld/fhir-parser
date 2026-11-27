@@ -287,7 +287,7 @@ class FHIRStructureDefinitionRenderer(FHIRRenderer):
                         if klass.name not in required_primitive_element_fields:
                             required_primitive_element_fields[klass.name] = []
                         required_primitive_element_fields[klass.name].append(
-                            (prop.orig_name, prop.orig_name + "__ext")
+                            (prop.orig_name, prop.name + "__ext")
                         )
 
                     # Fix Primitives Types
