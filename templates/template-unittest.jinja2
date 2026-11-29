@@ -12,7 +12,7 @@ Revision: {{ info.revision }}
 Last updated: {{ profile.fhir_last_updated }}
 """
 from .. import {{ class.module }}
-from .fixtures import ExternalValidatorModel
+from .conftest import ExternalValidatorModel
 
 {%- for tcase in tests %}
 
