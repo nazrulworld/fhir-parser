@@ -89,7 +89,7 @@ def ensure_init_py(settings, version_info):
 def update_pytest_fixture(settings):
     """ """
     lines = list()
-    fixture_file = settings.RESOURCE_TARGET_DIRECTORY / "tests" / "fixtures.py"
+    fixture_file = settings.RESOURCE_TARGET_DIRECTORY / "tests" / "conftest.py"
     with open(str(fixture_file), "r", encoding="utf-8") as fp:
         for line in fp:
             if "ROOT_PATH =" in line:
@@ -112,16 +112,6 @@ def update_pytest_fixture(settings):
 
     # let's write
     fixture_file.write_text("".join(lines))
-
-    with open(
-        str(settings.RESOURCE_TARGET_DIRECTORY / "tests" / "conftest.py"),
-        "w",
-        encoding="utf-8",
-    ) as fp:
-        fp.write(
-            "# -*- coding: utf-8 _*_\n"
-            f"pytest_plugins = ['fhir.resources.{settings.CURRENT_RELEASE_NAME}.tests.fixtures']\n"
-        )
 
 
 def get_cached_version_info(spec_source):

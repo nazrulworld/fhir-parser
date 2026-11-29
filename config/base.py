@@ -155,7 +155,7 @@ UNITTEST_TARGET_FILE_NAME_PATTERN = "test_{}.py"
 # unittest_copyfiles
 # array of file names to copy to the test directory
 # `UNITTEST_TARGET_DIRECTORY` (e.g. unit test base classes)
-UNITTEST_COPY_FILES = ["templates/conftest.py", "templates/fixtures.py"]
+UNITTEST_COPY_FILES = ["templates/conftest.py"]
 
 # unittest_format_path_prepare
 # used to format `path` before appending another path
