@@ -84,11 +84,51 @@ class FHIRLoader(object):
 
     @staticmethod
     def expand(filepath: pathlib.Path, target: pathlib.Path):
-        """ Expand the ZIP file at the given path to the cache directory.
+        """ Expand the ZIP file at the given path into ``target``.
+
+        Some archives (e.g. R4B) wrap all content in a single top-level
+        directory and include macOS ``__MACOSX`` metadata. Those are
+        flattened/skipped so files always land directly in ``target``.
         """
         assert filepath.exists() and filepath.is_file()
         # import here as we can bypass its use with a manual unzip
+        import shutil
         import zipfile
 
+        target = target.resolve()
         with zipfile.ZipFile(filepath) as z:
-            z.extractall(target)
+            members = [
+                m
+                for m in z.infolist()
+                if not m.filename.startswith("__MACOSX/")
+                and pathlib.PurePosixPath(m.filename).name != ".DS_Store"
+            ]
+            # Detect a single common top-level directory to strip.
+            roots = {pathlib.PurePosixPath(m.filename).parts[0] for m in members}
+            strip = None
+            if len(roots) == 1:
+                root = next(iter(roots))
+                if all(
+                    m.filename.startswith(root + "/") or m.filename == root + "/"
+                    for m in members
+                ):
+                    strip = root
+
+            for member in members:
+                parts = pathlib.PurePosixPath(member.filename).parts
+                if strip:
+                    parts = parts[1:]
+                if not parts:
+                    continue
+                dest = target.joinpath(*parts).resolve()
+                # guard against path traversal ("zip slip")
+                if target not in dest.parents and dest != target:
+                    raise ValueError(
+                        "Unsafe path in archive: {}".format(member.filename)
+                    )
+                if member.is_dir():
+                    dest.mkdir(parents=True, exist_ok=True)
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(member) as src, open(dest, "wb") as out:
+                    shutil.copyfileobj(src, out)
