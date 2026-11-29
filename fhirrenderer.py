@@ -429,7 +429,7 @@ class FHIRUnitTestRenderer(FHIRRenderer):
                     logger.info(
                         "Copying unittest file {} to {}".format(filepath.name, target)
                     )
-                    if filepath.name == "fixtures.py":
+                    if filepath.name == "conftest.py":
                         with open(filepath, "r") as fp:
                             contents = fp.read()
                             contents = contents.replace(
